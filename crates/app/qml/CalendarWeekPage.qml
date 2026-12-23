@@ -1502,6 +1502,10 @@ FocusScope {
             day: root.draftDay; firstMinute: root.draftFirst; lastMinute: root.draftLast
             calendarKey: ""; formatClock: root.clockText
             onTimeEdited: (first, last) => { root.draftFirst = first; root.draftLast = last }
+            onDayEdited: value => {
+                root.draftDay = value
+                root.draftColumn = Math.round((root.utcDay(value) - root.utcDay(root.rangeStart)) / 86400000)
+            }
             onSaveRequested: (cal, title, start, end, id, guests, meet, recurrence) => {
                 root.writeKinds.set(id, "create")
                 if (recurrence) weekModel.createRecurringEvent(cal, title, start, end, id, guests, meet, recurrence)
