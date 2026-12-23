@@ -8,6 +8,8 @@ Item {
     id: test
     readonly property bool busy: driver.busy
     TestEvent { id: input }
+    property real cardX: 0
+    property real cardHeight: 0
     CalendarWeekPage { id: week; anchors.fill: parent; demoMode: true; weekModel: fake }
     QtObject {
         id: fake
@@ -255,7 +257,41 @@ Item {
             { what: "the card is closed from outside", until: () => test.picker()?.opened,
               then: () => test.card().close() },
             { what: "the date picker goes with it", until: () => !test.card().visible,
-              then: () => test.check(!test.picker().opened, "no date picker stays behind") }
+              then: () => test.check(!test.picker().opened, "no date picker stays behind") },
+            { what: "a draft in the middle of the week",
+              then: () => input.mouseClick(test.plane(), test.slotX() * 7, test.slotY(), Qt.LeftButton, Qt.NoModifier, -1) },
+            { what: "All day for it", until: () => test.card()?.opened,
+              then: () => test.click(test.inCard("calendarDraftAllDay")) },
+            { what: "start in an earlier week, with a taller card", until: () => test.inCard("calendarDraftStartDate")?.visible,
+              then: () => {
+                  test.cardX = test.card().x
+                  test.cardHeight = test.card().height
+                  test.card().dayEdited(new Date(2026, 10, 2, 12))
+                  test.inCard("calendarDraftRecurrence").preset = "custom"
+              } },
+            { what: "the card keeps its place", until: () => test.card().height > test.cardHeight,
+              then: () => {
+                  test.check(test.card().x === test.cardX, "earlier week: " + test.cardX + " -> " + test.card().x)
+                  test.cardHeight = test.card().height
+                  test.card().dayEdited(new Date(2026, 10, 28, 12))
+                  test.inCard("calendarDraftRecurrence").preset = "none"
+              } },
+            { what: "also for a later week", until: () => test.card().height < test.cardHeight,
+              then: () => test.check(test.card().x === test.cardX, "later week: " + test.cardX + " -> " + test.card().x) },
+            { what: "a custom week drops the old start's day",
+              then: () => {
+                  const repeat = test.inCard("calendarDraftRecurrence")
+                  week.draftDay = week.parseDate("2026-11-14")
+                  repeat.reset()
+                  repeat.preset = "custom"
+                  repeat.weekdays = [6, 1]
+                  week.draftDay = week.parseDate("2026-11-17")
+                  test.check(String([...repeat.weekdays].sort()) === "1,2", "Saturday goes: " + repeat.weekdays)
+                  // A day the person chose stays, also after it was the start for a while.
+                  week.draftDay = week.parseDate("2026-11-16")
+                  week.draftDay = week.parseDate("2026-11-19")
+                  test.check(String([...repeat.weekdays].sort()) === "1,4", "Monday stays: " + repeat.weekdays)
+              } }
         ]
     }
 }

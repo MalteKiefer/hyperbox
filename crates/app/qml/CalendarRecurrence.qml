@@ -55,13 +55,14 @@ ColumnLayout {
         return ""
     }
     spacing: 0
-    // The weekday the weekly choice was made for: a new start takes its place.
-    property int trackedDay: 0
-    Component.onCompleted: trackedDay = startDay
+    // The weekday the form chose itself, as the start's: a new start takes its place. A day the
+    // person chose stays; then this is 0.
+    property int autoDay: 0
     onStartDayChanged: {
-        if (weekdays.length === 1 && weekdays[0] === trackedDay) weekdays = [startDay]
-        else if (weekdays.length && !weekdays.includes(startDay)) weekdays = [...weekdays, startDay]
-        trackedDay = startDay
+        if (!weekdays.length) return
+        const kept = weekdays.filter(d => d !== autoDay)
+        autoDay = kept.includes(startDay) ? 0 : startDay
+        weekdays = autoDay ? [...kept, startDay] : kept
     }
     onIsLastWeekdayChanged: if (!isLastWeekday && monthly === "last") monthly = "date"
     onDayChanged: if (!untilPicked) until = defaultUntil()
@@ -69,7 +70,7 @@ ColumnLayout {
         return new Date(day.getFullYear(),day.getMonth()+1,day.getDate(),12)
     }
     function reset() {
-        preset = "none"; frequency = "WEEKLY"; weekdays = [startDay]; monthly = "date"
+        preset = "none"; frequency = "WEEKLY"; weekdays = [startDay]; autoDay = startDay; monthly = "date"
         ending = "never"; intervalText = "1"; countText = "10"
         untilPicked = false; until = defaultUntil()
     }

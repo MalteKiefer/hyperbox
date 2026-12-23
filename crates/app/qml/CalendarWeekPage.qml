@@ -1498,6 +1498,9 @@ FocusScope {
         sourceComponent: CalendarQuickCreate {
             retainOnOutside: root.embedded
             anchorItem: root.formAnchor
+            // A start picked in another week takes the draft block off the screen.
+            held: root.shownMode !== "month" && root.formAnchor === range.front?.slot
+                && (root.draftColumn < root.firstVisibleDay || root.draftColumn >= root.firstVisibleDay + root.dayCount)
             choices: root.writableCalendars
             day: root.draftDay; firstMinute: root.draftFirst; lastMinute: root.draftLast
             calendarKey: ""; formatClock: root.clockText

@@ -75,7 +75,7 @@ CalendarQuickCard {
     function draftFields() {
         return { title, calendarKey, requestId,
             guestText: guestField.text, guestList: guestField.guests, addMeet, allDay, extraDays, uncertain: uncertain || saving, errorText,
-            repeat: { preset: repeatForm.preset, frequency: repeatForm.frequency, weekdays: repeatForm.weekdays,
+            repeat: { preset: repeatForm.preset, frequency: repeatForm.frequency, weekdays: repeatForm.weekdays, autoDay: repeatForm.autoDay,
                 ending: repeatForm.ending, monthly: repeatForm.monthly, until: Qt.formatDate(repeatForm.until,"yyyy-MM-dd"),
                 untilPicked: repeatForm.untilPicked,
                 interval: repeatForm.intervalText, count: repeatForm.countText } }
@@ -88,6 +88,7 @@ CalendarQuickCard {
         addMeet = fields.addMeet; allDay = fields.allDay ?? false; extraDays = fields.extraDays ?? 0; uncertain = fields.uncertain; errorText = fields.errorText
         const repeat = fields.repeat
         repeatForm.preset = repeat.preset; repeatForm.frequency = repeat.frequency; repeatForm.weekdays = repeat.weekdays
+        repeatForm.autoDay = repeat.autoDay ?? 0
         repeatForm.ending = repeat.ending; repeatForm.monthly = repeat.monthly
         repeatForm.intervalText = repeat.interval; repeatForm.countText = repeat.count
         repeatForm.until = new Date(repeat.until+"T12:00:00")
