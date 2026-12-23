@@ -1,3 +1,4 @@
+// env: HYPERBOX_CAPTURE_TZ=Europe/Berlin
 import QtQuick
 import QtTest
 import Hyperbox
@@ -202,6 +203,21 @@ Item {
               then: () => {
                   const w = test.lastWrite()
                   test.check(w.startDate === "2027-03-27" && w.endDate === "2027-03-30", "dst: " + JSON.stringify(w))
+                  test.newAllDayDraft()
+              } },
+            { what: "back over the autumn clock change", until: () => test.card()?.opened,
+              then: () => {
+                  for (const c of "autumn") input.keyClickChar(c, Qt.NoModifier, -1)
+                  test.check(new Date(2027, 0, 1).getTimezoneOffset() !== new Date(2027, 6, 1).getTimezoneOffset(),
+                             "the test runs in a zone with clock changes")
+                  test.restored("2027-10-30", 2)
+                  test.check(test.ymd(test.card().lastDay) === "2027-11-01", "last day: " + test.card().lastDay)
+                  test.save()
+              } },
+            { what: "no day is lost in autumn", until: () => !test.card().visible,
+              then: () => {
+                  const w = test.lastWrite()
+                  test.check(w.startDate === "2027-10-30" && w.endDate === "2027-11-02", "autumn: " + JSON.stringify(w))
                   test.newAllDayDraft()
               } },
             { what: "a broken range cannot save", until: () => test.card()?.opened,
