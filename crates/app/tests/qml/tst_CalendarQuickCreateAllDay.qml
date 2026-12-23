@@ -246,7 +246,16 @@ Item {
               then: () => {
                   const w = test.lastWrite()
                   test.check(!w.allDay && test.ymd(new Date(w.from)) === "2027-01-13", "timed: " + JSON.stringify(w))
-              } }
+                  test.newAllDayDraft()
+              } },
+            { what: "All day once more", until: () => test.card()?.opened,
+              then: () => test.click(test.inCard("calendarDraftAllDay")) },
+            { what: "open a date", until: () => test.inCard("calendarDraftEndDate")?.visible,
+              then: () => test.click(test.inCard("calendarDraftEndDate")) },
+            { what: "the card is closed from outside", until: () => test.picker()?.opened,
+              then: () => test.card().close() },
+            { what: "the date picker goes with it", until: () => !test.card().visible,
+              then: () => test.check(!test.picker().opened, "no date picker stays behind") }
         ]
     }
 }

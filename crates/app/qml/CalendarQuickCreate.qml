@@ -147,6 +147,7 @@ CalendarQuickCard {
     }
 
     onOpened: titleInput.forceActiveFocus(Qt.PopupFocusReason)
+    onAboutToHide: if (picker.item?.visible) picker.item.close()
     onClosed: dismissed()
 
     contentItem: Flickable {
