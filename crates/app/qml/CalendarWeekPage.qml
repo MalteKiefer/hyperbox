@@ -1452,6 +1452,7 @@ FocusScope {
     Loader {
         id: details; active: false
         sourceComponent: EventDetailsCard {
+            markColor: event ? eventPalette.eventColors(event.tone, event.shade, event.calendarKey).bar : "transparent"
             gravatar: root.gravatar
             senderFaces: root.senderFaces
             bookingFor: event => root.bookingOf(event)
@@ -1489,6 +1490,7 @@ FocusScope {
         id: eventEditor; active: false
         sourceComponent: CalendarEventEditor {
             model: root.weekModel; retainOnOutside: root.embedded
+            markColor: occurrence ? eventPalette.eventColors(occurrence.tone, occurrence.shade, occurrence.calendarKey).bar : "transparent"
             ownAddress: root.accounts.find(a => a.key === "a:" + occurrence?.accountId)?.address ?? ""
             onClosed: { root.selectedKey = ""; drafts.formClosed() }
         }
